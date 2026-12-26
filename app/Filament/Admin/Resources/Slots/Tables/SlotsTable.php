@@ -45,6 +45,7 @@ class SlotsTable
                 Action::make('open')
                     ->label('受付中にする')
                     ->icon(Heroicon::OutlinedPlay)
+                    ->authorize('update')
                     ->visible(fn (Slot $record) => $record->status === SlotStatus::Draft
                         && $record->shopify_inventory_item_id !== null)
                     ->requiresConfirmation()

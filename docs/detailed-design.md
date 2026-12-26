@@ -899,7 +899,8 @@ Policy を必ず作り、**ナビゲーションの非表示と両方で塞ぐ**
 - 一覧: 開催日時 / 講座 / 定員 / 確定数 / 状態 / バリアントID
 - **確定数はサブクエリ（`withCount`）で取る。** 一覧で `confirmedCount()` を呼ぶと N+1 になる
 - 保存時、`shopify_variant_id` が変わったら `resolveInventoryItemId` を呼び直す
-- 「受付中にする」アクションは、inventory item が解決済みのときだけ有効（4.2）
+- 「受付中にする」アクションは、inventory item が解決済みのときだけ有効（4.2）。
+  実行できるのは admin のみ（`SlotPolicy::update`、11.1）
 - 削除は**予約が1件も無い枠のみ**許可する（FK が RESTRICT なので DB でも防がれる）
 - 一括削除は `DeleteBulkAction::authorizeIndividualRecords('delete')` で
   Policy の `delete()` をレコード単位に評価する

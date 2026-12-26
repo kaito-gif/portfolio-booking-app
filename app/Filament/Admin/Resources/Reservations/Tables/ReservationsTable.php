@@ -12,12 +12,14 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReservationsTable
 {
@@ -115,14 +117,14 @@ class ReservationsTable
             ->headerActions([
                 Action::make('exportCsv')
                     ->label('CSV出力')
-                    ->action(fn (Table $table) => static::exportCsv($table))
+                    ->action(fn (HasTable $livewire) => static::exportCsv($livewire->getTableQueryForExport()))
                     ->color('gray'),
             ]);
     }
 
-    private static function exportCsv(Table $table)
+    private static function exportCsv(Builder $query): StreamedResponse
     {
-        $reservations = $table->getQuery()->with(['slot.workshop'])->get();
+        $reservations = $query->with(['slot.workshop'])->get();
 
         $filename = 'reservations_'.now()->format('YmdHis').'.csv';
 
@@ -131,7 +133,7 @@ class ReservationsTable
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
                 '予約番号', '講座名', '開催日時', '氏名', 'メールアドレス', '電話番号', '状態', '経路', '予約日時', 'チェックイン日時',
-            ], "\r\n");
+            ], escape: '', eol: "\r\n");
 
             foreach ($reservations as $reservation) {
                 fputcsv($handle, [
@@ -145,7 +147,7 @@ class ReservationsTable
                     $reservation->source->label(),
                     $reservation->created_at->format('Y-m-d H:i'),
                     $reservation->checked_in_at?->format('Y-m-d H:i') ?? '',
-                ], "\r\n");
+                ], escape: '', eol: "\r\n");
             }
 
             fclose($handle);

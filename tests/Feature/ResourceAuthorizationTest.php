@@ -2,11 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Enums\SlotStatus;
 use App\Enums\UserRole;
+use App\Filament\Admin\Resources\Slots\Pages\ListSlots;
 use App\Models\Slot;
 use App\Models\User;
 use App\Models\Workshop;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ResourceAuthorizationTest extends TestCase
@@ -78,5 +83,25 @@ class ResourceAuthorizationTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/slots/create')->assertOk();
         $this->actingAs($admin)->get("/admin/slots/{$slot->id}/edit")->assertOk();
+    }
+
+    public function test_only_admin_can_open_draft_slot_from_list(): void
+    {
+        Filament::setCurrentPanel('admin');
+        $slot = $this->slot();
+        $slot->forceFill([
+            'shopify_variant_id' => 'gid://test/1',
+            'shopify_inventory_item_id' => 'gid://test/inv/1',
+        ])->save();
+        $open = TestAction::make('open')->table($slot);
+
+        $this->actingAs($this->staff());
+        Livewire::test(ListSlots::class)->assertActionHidden($open);
+
+        $this->actingAs($this->admin());
+        Livewire::test(ListSlots::class)
+            ->assertActionVisible($open)
+            ->callAction($open);
+        $this->assertSame(SlotStatus::Open, $slot->fresh()->status);
     }
 }

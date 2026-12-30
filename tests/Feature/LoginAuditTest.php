@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Filament\Admin\Auth\Login;
 use App\Models\AuditLog;
 use App\Models\User;
-use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;

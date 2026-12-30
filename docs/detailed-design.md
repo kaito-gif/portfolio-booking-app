@@ -627,6 +627,7 @@ API 側が担保するようになっており、当時の懸念(片方の更新
 **ミドルウェア `VerifyShopifyWebhook`**
 
 ```
+0. 秘密鍵が空なら error ログを残して 401（空の鍵でも HMAC は計算できるため）
 1. $request->getContent() で raw body を取得（パース前・設計 5.1）
 2. hash_hmac('sha256', $rawBody, $secret, true) を base64 で符号化
 3. hash_equals() で X-Shopify-Hmac-Sha256 と比較。不一致は 401（本文なし）
@@ -1090,10 +1091,12 @@ $schedule->command('reservations:remind')->dailyAt('07:00');
 | テストクラス | 検証内容 |
 |---|---|
 | `AdminPanelSmokeTest` | 管理画面の一覧・作成画面表示、ゲストのログインリダイレクト（JSON 要求時を含む） |
+| `LoginRateLimitTest` | アカウントごとの失敗回数の制限（通常5回・デモ30回・10分で解除・表記違い）、IP ごとの制限との併用 |
+| `SecurityHeadersTest` | 応答ヘッダの付与、HSTS は HTTPS のときだけ |
 | `LoginAuditTest` | ログイン成功・失敗の監査ログ記録、メールとパスワードを平文で残さないこと |
 | `ResourceAuthorizationTest` | staff/admin の Policy による作成・編集可否 |
 | `CheckInReservationTest` | チェックイン取り消しは管理者のみ |
-| `ShopifyWebhookTest`（追加） | `variant_id` 数値→GID 正規化、`webhook_line_item_variant_id_matches_gid_stored_slot` |
+| `ShopifyWebhookTest`（追加） | 秘密鍵が未設定なら 401、`variant_id` 数値→GID 正規化、`webhook_line_item_variant_id_matches_gid_stored_slot` |
 
 Shopify API は `Http::fake()`。実 API を叩くテストは書かない（NFR 9.1）。
 

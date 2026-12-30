@@ -76,6 +76,19 @@ class ShopifyWebhookTest extends TestCase
         ];
     }
 
+    public function test_webhook_is_rejected_when_secret_is_not_configured(): void
+    {
+        foreach ([null, ''] as $secret) {
+            config(['services.shopify.webhook_secret' => $secret]);
+            $payload = ['id' => 1, 'line_items' => []];
+            $signedWithEmptyKey = base64_encode(hash_hmac('sha256', json_encode($payload), '', true));
+
+            $this->postWebhook($payload, signatureOverride: $signedWithEmptyKey)->assertUnauthorized();
+        }
+
+        $this->assertSame(0, WebhookEvent::query()->count());
+    }
+
     public function test_webhook_invalid_hmac_returns_401(): void
     {
         $payload = $this->orderPayload(1001, []);

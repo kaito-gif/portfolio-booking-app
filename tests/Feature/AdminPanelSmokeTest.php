@@ -59,6 +59,12 @@ class AdminPanelSmokeTest extends TestCase
         $this->get('/admin/reservations')->assertRedirect('/admin/login');
     }
 
+    public function test_guest_requesting_json_is_redirected_to_login(): void
+    {
+        $this->get('/admin/reservations', ['Accept' => 'application/json, text/plain, */*'])
+            ->assertRedirect('/admin/login');
+    }
+
     public function test_admin_can_view_populated_reservation_and_slot_lists(): void
     {
         Http::fake([

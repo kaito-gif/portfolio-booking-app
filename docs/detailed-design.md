@@ -507,7 +507,7 @@ final class ImportOrderReservations
 
 | action | 記録する内容（`changes`） |
 |---|---|
-| `auth.login_succeeded` / `auth.login_failed` | `{"email":"..."}`（パスワードは書かない） |
+| `auth.login_succeeded` / `auth.login_failed` | `{"email_hash":"..."}`（下記の PII 方針によりハッシュ値。パスワードは書かない）。失敗時の `actor_label` は `guest`、`user_id` は NULL。「ログインしたままにする」による復帰は試行ではないため記録しない |
 | `reservation.created` | 作成後の主要項目 |
 | `reservation.updated` | 変更前後の差分のみ（氏名・メール・電話はマスク） |
 | `reservation.cancelled` | `{"by":"customer"}` |
@@ -1089,7 +1089,8 @@ $schedule->command('reservations:remind')->dailyAt('07:00');
 
 | テストクラス | 検証内容 |
 |---|---|
-| `AdminPanelSmokeTest` | 管理画面の一覧・作成画面表示、ゲストのログインリダイレクト |
+| `AdminPanelSmokeTest` | 管理画面の一覧・作成画面表示、ゲストのログインリダイレクト（JSON 要求時を含む） |
+| `LoginAuditTest` | ログイン成功・失敗の監査ログ記録、メールとパスワードを平文で残さないこと |
 | `ResourceAuthorizationTest` | staff/admin の Policy による作成・編集可否 |
 | `CheckInReservationTest` | チェックイン取り消しは管理者のみ |
 | `ShopifyWebhookTest`（追加） | `variant_id` 数値→GID 正規化、`webhook_line_item_variant_id_matches_gid_stored_slot` |

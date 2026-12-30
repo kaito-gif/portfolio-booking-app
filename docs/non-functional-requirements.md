@@ -118,7 +118,8 @@ N+1 の回避と、検索対象カラム（`slots.starts_at`, `reservations.code
 | 領域 | 対策 |
 |---|---|
 | 通信 | 全ページ HTTPS。HTTP は 301 リダイレクト |
-| Webhook | HMAC-SHA256 を **raw body** に対して検証。不一致は 401 |
+| Webhook | HMAC-SHA256 を **raw body** に対して検証。不一致は 401。**秘密鍵が未設定のときも 401**（空の鍵で作った署名を通さない） |
+| 応答ヘッダ | `X-Content-Type-Options` / `X-Frame-Options` / `Referrer-Policy` / `Content-Security-Policy`（埋め込み元・base・object のみ制限）を全応答に付ける。HTTPS では `Strict-Transport-Security`（1年）も付ける |
 | 認証 | メール＋パスワード。パスワードは bcrypt。最低 12 文字 |
 | 認可 | ロール（`staff` / `admin`）に基づく Policy。**画面の非表示と Policy の両方**で塞ぐ |
 | CSRF | Laravel 標準。Webhook 受信のみ除外 |
@@ -126,7 +127,7 @@ N+1 の回避と、検索対象カラム（`slots.starts_at`, `reservations.code
 | SQL インジェクション | Eloquent / クエリビルダのバインドのみ。生 SQL の文字列連結を禁止 |
 | 総当たり | 予約番号ごと 10分5回、IP ごと 10分30回（要件 7.2） |
 | 列挙対策 | 照会失敗時、**文言も応答時間も分岐させない**（設計 8.3） |
-| ログイン試行 | メールごと 10分5回。**デモアカウントのみ 10分30回に緩和**（下記）。監査ログに成功・失敗の別を記録 |
+| ログイン試行 | メールごとに**失敗**を数えて 10分5回。**デモアカウントのみ 10分30回に緩和**（下記）。あわせて IP ごと 1分5回（Filament 標準、成功も数える）。監査ログに成功・失敗の別を記録 |
 | ファイル公開 | `.env` と `storage` に web から到達しないことを段階0で確認 |
 | 秘匿情報 | Shopify のトークン・SMTP 認証情報は `.env` のみ。リポジトリに含めない |
 

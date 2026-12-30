@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -16,6 +17,12 @@ class VerifyShopifyWebhook
     {
         $secret = (string) config('services.shopify.webhook_secret');
         $signature = (string) $request->header('X-Shopify-Hmac-Sha256');
+
+        // 空の鍵でも HMAC は計算できるため、設定漏れのままだと誰でも正しい署名を作れてしまう
+        if ($secret === '') {
+            Log::error('SHOPIFY_WEBHOOK_SECRET が未設定のため Webhook を拒否しました');
+            abort(401);
+        }
 
         $computed = base64_encode(hash_hmac('sha256', $request->getContent(), $secret, true));
 

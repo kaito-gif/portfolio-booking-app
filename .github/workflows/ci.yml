@@ -1,8 +1,8 @@
 name: CI
 
+# main への push では起動しない。deploy.yml が workflow_call で同じテストを実行しており、
+# 両方が起動すると下の concurrency が同じグループになって、デプロイ側が取り消されることがある
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_call:
 

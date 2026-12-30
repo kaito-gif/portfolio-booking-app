@@ -441,6 +441,7 @@ GitHub Actions で実行する（第1弾と体裁を揃える）。CI はロー�
 | リリース処理をスクリプトに切り出す | 手動デプロイと自動デプロイで同じ手順を実行できる |
 | `production` 環境の承認を挟む | `migrate --force` が人の判断なしに本番へ流れる状態を作らない |
 | `rsync --delete` の前に `artisan` の存在を確認 | 転送先を間違えたときに消してしまうのを防ぐ |
+| `ci.yml` は main への push で起動しない | `deploy.yml` が同じテストを `workflow_call` で実行する。両方が起動すると `concurrency` のグループが重なり、デプロイ側が取り消されることがある（2026-12-30 に発生） |
 | `pull_request` を契機にしない | 公開リポジトリのため、fork からの PR に Secrets を渡さない（NFR 7.2） |
 | `view:cache` を使わない | Filament のページコンポーネント（`filament-panels::page` 等）は現在アクティブなパネルというランタイムコンテキストに依存して解決されるため、リクエスト外で全 Blade ビューを一括コンパイルする `view:cache` と相性が悪く例外で落ちる。ビューは初回リクエスト時に自動コンパイルされるため実害はない（2026-08-06、本番デプロイの失敗で判明） |
 | `release.sh` の先頭で `package:discover` を実行する | `composer install` は CI ランナー上でのみ実行し、`rsync` も `bootstrap/cache/*` を除外するため、本番の `bootstrap/cache/packages.php` は存在する限り検証されず使われ続ける（`PackageManifest::getManifest()`）。初回デプロイ時点のパッケージ一覧のまま固まり、後から追加したパッケージ（Filament・Livewire 等）のサービスプロバイダが読み込まれない不具合になっていた（2026-08-06、`/admin` と `/livewire/*` が404になる不具合で発覚） |

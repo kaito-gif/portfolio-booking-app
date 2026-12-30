@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'shopify.hmac' => VerifyShopifyWebhook::class,
         ]);
 
+        // ログイン画面は Filament のものだけで `login` という名前のルートは無い。既定のままだと、
+        // JSON を要求する未ログインのアクセスが RouteNotFoundException で 500 になる
+        $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
+
         $middleware->validateCsrfTokens(except: [
             'webhooks/shopify/*',
         ]);

@@ -7,6 +7,7 @@ use App\Services\Shopify\InventoryService;
 use App\Services\Shopify\ShopifyClient;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -34,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // メール本文は Markdown で組み立てる。既定のままだと、講座名などに [文字](URL) と
+        // 書かれたとき本物のリンクとして届くため、入力値はただの文字として扱う（design.md 7章）。
+        Markdown::withSecuredEncoding();
+
         // 詳細設計9章・design.md 8.3。予約番号ごと10分5回・IPごと10分30回の二本立て
         // （要件7.2）。IPだけで絞ると同じ回線の複数閲覧者を巻き込むため二本にする。
         RateLimiter::for('lookup', function (Request $request) {

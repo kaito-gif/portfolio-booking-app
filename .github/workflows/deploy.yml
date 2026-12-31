@@ -30,7 +30,7 @@ jobs:
       DEPLOY_PHP_BIN: ${{ secrets.DEPLOY_PHP_BIN }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: PHP 8.3 を用意
         uses: shivammathur/setup-php@v2
@@ -41,7 +41,7 @@ jobs:
           tools: composer:v2
 
       - name: Node を用意
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
